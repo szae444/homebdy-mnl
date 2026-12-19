@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Anton", Impact, sans-serif;
+  --font-sans: "Space Grotesk", sans-serif;
+  --font-script: "Caveat", cursive;
+  --font-mono: "JetBrains Mono", monospace;
+
+  --color-paper: #E8E6E1;
+  --color-paper-alt: #DFDDD7;
+  --color-obsidian: #141414;
+  --color-obsidian-soft: #1E1E1E;
+  --color-ink: #111111;
+  --color-ink-muted: #55534E;
+  --color-signal: #D61F1F;
+  --color-signal-dark: #B11616;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    scroll-padding-top: 4.5rem;
+  }
+
+  ::selection {
+    background-color: var(--color-signal);
+    color: #ffffff;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--color-signal);
+    outline-offset: 2px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--color-paper);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgba(17, 17, 17, 0.25);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.grid-rule {
+  border-color: rgba(17, 17, 17, 0.16);
+}
+
+.grid-rule-dark {
+  border-color: rgba(255, 255, 255, 0.14);
+}
