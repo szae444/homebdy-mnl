@@ -1,7 +1,8 @@
-import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useRef, useState } from 'react';
+import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { SOFA_CATALOG, SofaPiece, formatPHP } from '../data/catalog';
+import { ARCHITECTURAL_EASE, maskedReveal, fadeUp, hairlineDraw } from '../lib/motion';
 
 interface HeroProps {
   onSelectPiece: (piece: SofaPiece) => void;
@@ -53,6 +54,13 @@ const HERO_FEATURES: HeroFeature[] = [
 
 export function Hero({ onSelectPiece }: HeroProps) {
   const [activeIndex, setActiveIndex] = useState(0);
+  const heroRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  });
+  const wordmarkX = useTransform(scrollYProgress, [0, 1], ['0%', '-7%']);
+  const circleY = useTransform(scrollYProgress, [0, 1], [0, 36]);
 
   const featuredItems = HERO_FEATURES.map((feat) => ({
     ...feat,
@@ -68,6 +76,7 @@ export function Hero({ onSelectPiece }: HeroProps) {
 
   return (
     <section
+      ref={heroRef}
       id="top"
       className="relative bg-[#E8E6E1] border-b grid-rule overflow-hidden"
     >
@@ -81,17 +90,20 @@ export function Hero({ onSelectPiece }: HeroProps) {
         <div className="col-span-3" />
       </div>
 
-      {/* Monumental UNBØRDERED-inspired background wordmark */}
+      {/* Monumental UNBØRDERED-inspired background wordmark with scroll parallax */}
       <div
         className="pointer-events-none select-none absolute inset-x-0 top-2 sm:top-0 flex justify-center overflow-hidden"
         aria-hidden="true"
       >
-        <span
-          className="text-[18vw] leading-none uppercase tracking-[-0.02em] text-[#111111]/[0.06] whitespace-nowrap"
-          style={{ fontFamily: 'var(--font-display)' }}
+        <motion.span
+          style={{ fontFamily: 'var(--font-display)', x: wordmarkX }}
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.9, ease: ARCHITECTURAL_EASE }}
+          className="text-[18vw] leading-none uppercase tracking-[-0.02em] text-[#111111]/[0.06] whitespace-nowrap will-change-transform"
         >
           HOMEBDY
-        </span>
+        </motion.span>
       </div>
 
       {/* NEXUS Poster Hero Composition */}
@@ -132,23 +144,62 @@ export function Hero({ onSelectPiece }: HeroProps) {
               className="text-6xl sm:text-7xl lg:text-[7.25rem] leading-[0.88] uppercase tracking-[-0.01em] text-[#111111]"
               style={{ fontFamily: 'var(--font-display)' }}
             >
-              <span className="block">FORMS</span>
-              <span className="block">IN MOTION</span>
+              <span className="block overflow-hidden pb-1">
+                <motion.span
+                  className="block"
+                  variants={maskedReveal}
+                  initial="hidden"
+                  animate="visible"
+                  custom={0.04}
+                >
+                  FORMS
+                </motion.span>
+              </span>
+              <span className="block overflow-hidden pb-1">
+                <motion.span
+                  className="block"
+                  variants={maskedReveal}
+                  initial="hidden"
+                  animate="visible"
+                  custom={0.14}
+                >
+                  IN MOTION
+                </motion.span>
+              </span>
             </h1>
 
-            <p className="text-xs sm:text-[13px] font-medium uppercase tracking-[0.14em] leading-relaxed text-[#55534E] max-w-[36ch]">
+            <motion.p
+              variants={fadeUp}
+              initial="hidden"
+              animate="visible"
+              custom={0.26}
+              className="text-xs sm:text-[13px] font-medium uppercase tracking-[0.14em] leading-relaxed text-[#55534E] max-w-[36ch]"
+            >
               WE CRAFT SCULPTURAL SOFAS &amp; OBJECTS FOR MANILA INTERIORS.
-            </p>
+            </motion.p>
 
-            <div className="w-24 h-px bg-[#111111]/25" aria-hidden="true" />
+            <motion.div
+              variants={hairlineDraw}
+              initial="hidden"
+              animate="visible"
+              custom={0.34}
+              className="w-24 h-px bg-[#111111]/25 origin-left"
+              aria-hidden="true"
+            />
 
-            <div className="flex flex-wrap items-center gap-3.5 pt-1">
+            <motion.div
+              variants={fadeUp}
+              initial="hidden"
+              animate="visible"
+              custom={0.38}
+              className="flex flex-wrap items-center gap-3.5 pt-1"
+            >
               <a
                 href="#collection"
-                className="inline-flex items-center gap-2.5 bg-[#D61F1F] hover:bg-[#B11616] text-white px-6 py-3 text-xs uppercase tracking-[0.14em] font-semibold transition-colors"
+                className="group inline-flex items-center gap-2.5 bg-[#D61F1F] hover:bg-[#B11616] text-white px-6 py-3 text-xs uppercase tracking-[0.14em] font-semibold transition-colors"
               >
                 <span>EXPLORE LOOKBOOK</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
               </a>
 
               <button
@@ -158,77 +209,111 @@ export function Hero({ onSelectPiece }: HeroProps) {
               >
                 <span>INSPECT PIECE</span>
               </button>
-            </div>
+            </motion.div>
           </div>
 
           {/* Center-Right Foreground: Signal Red Circle + Sweeping Arc + Floating Cutout */}
           <div className="lg:col-span-6 relative flex items-center justify-center min-h-[340px] sm:min-h-[430px] lg:min-h-[500px] lg:-ml-12">
-            {/* Registration Crosshairs (+) */}
-            <span
+            {/* Registration Crosshairs (+) rotating cleanly on silhouette switch */}
+            <motion.span
+              animate={{ rotate: activeIndex * 90 }}
+              transition={{ duration: 0.55, ease: ARCHITECTURAL_EASE }}
               className="pointer-events-none select-none absolute top-2 left-4 sm:left-10 text-sm text-[#111111]/40"
               style={{ fontFamily: 'var(--font-mono)' }}
               aria-hidden="true"
             >
               +
-            </span>
-            <span
+            </motion.span>
+            <motion.span
+              animate={{ rotate: -activeIndex * 90 }}
+              transition={{ duration: 0.55, ease: ARCHITECTURAL_EASE }}
               className="pointer-events-none select-none absolute top-6 right-4 sm:right-8 text-sm text-[#111111]/40"
               style={{ fontFamily: 'var(--font-mono)' }}
               aria-hidden="true"
             >
               +
-            </span>
-            <span
+            </motion.span>
+            <motion.span
+              animate={{ rotate: activeIndex * 90 }}
+              transition={{ duration: 0.55, ease: ARCHITECTURAL_EASE }}
               className="pointer-events-none select-none absolute bottom-10 left-6 sm:left-12 text-sm text-[#111111]/40"
               style={{ fontFamily: 'var(--font-mono)' }}
               aria-hidden="true"
             >
               +
-            </span>
+            </motion.span>
 
             {/* Sweeping Concentric Graphic Arc */}
-            <div
-              className="pointer-events-none absolute w-[320px] h-[320px] sm:w-[430px] sm:h-[430px] lg:w-[500px] lg:h-[500px] rounded-full border border-[#D61F1F]/35 translate-x-4 -translate-y-2"
+            <motion.div
+              initial={{ opacity: 0, scale: 0.88 }}
+              animate={{ opacity: 1, scale: 1, rotate: 360 }}
+              transition={{
+                opacity: { duration: 0.8, ease: ARCHITECTURAL_EASE },
+                scale: { duration: 0.9, ease: ARCHITECTURAL_EASE },
+                rotate: { duration: 54, repeat: Infinity, ease: 'linear' },
+              }}
+              className="pointer-events-none absolute w-[320px] h-[320px] sm:w-[430px] sm:h-[430px] lg:w-[500px] lg:h-[500px] rounded-full border border-dashed border-[#D61F1F]/35 translate-x-4 -translate-y-2"
               aria-hidden="true"
             />
 
-            {/* Giant Signal Red Circle */}
-            <div
+            {/* Giant Signal Red Circle with entrance scale + subtle scroll depth */}
+            <motion.div
+              style={{ y: circleY }}
+              initial={{ opacity: 0, scale: 0.82 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.85, delay: 0.08, ease: ARCHITECTURAL_EASE }}
               className="pointer-events-none absolute w-[260px] h-[260px] sm:w-[350px] sm:h-[350px] lg:w-[410px] lg:h-[410px] rounded-full bg-[#D61F1F]"
               aria-hidden="true"
             />
 
-            {/* Floating Sculptural Sofa Cutout / Visual */}
+            {/* Floating Sculptural Sofa Cutout / Visual with gentle ambient float */}
             <div className="relative z-10 w-full flex items-center justify-center">
               <AnimatePresence mode="wait">
                 <motion.button
                   key={activeItem.id}
                   type="button"
                   onClick={() => onSelectPiece(activePiece)}
-                  initial={{ opacity: 0, y: 14, scale: 0.96 }}
+                  initial={{ opacity: 0, y: 18, scale: 0.94 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -10, scale: 0.97 }}
-                  transition={{ duration: 0.45, ease: [0.19, 1, 0.22, 1] }}
+                  exit={{ opacity: 0, y: -14, scale: 0.96 }}
+                  transition={{ duration: 0.5, ease: ARCHITECTURAL_EASE }}
                   className="group relative cursor-pointer focus-visible:outline-2 focus-visible:outline-[#111111]"
                   aria-label={`Inspect ${activePiece.name}`}
                 >
-                  {activeItem.isCutout ? (
-                    <img
-                      src={activeItem.visualSrc}
-                      alt={`${activePiece.name} — ${activePiece.subtitle}`}
-                      className={`${activeItem.scaleClass} w-auto object-contain drop-shadow-[0_28px_36px_rgba(0,0,0,0.28)] group-hover:scale-[1.02] transition-transform duration-500`}
-                    />
-                  ) : (
-                    <div
-                      className={`${activeItem.scaleClass} overflow-hidden border border-[#111111]/20 bg-[#141414] drop-shadow-[0_28px_36px_rgba(0,0,0,0.28)]`}
-                    >
+                  <motion.div
+                    animate={
+                      activeItem.isCutout
+                        ? { y: [0, -8, 0] }
+                        : { y: 0 }
+                    }
+                    transition={
+                      activeItem.isCutout
+                        ? {
+                            duration: 5.6,
+                            repeat: Infinity,
+                            ease: 'easeInOut',
+                          }
+                        : undefined
+                    }
+                  >
+                    {activeItem.isCutout ? (
                       <img
                         src={activeItem.visualSrc}
                         alt={`${activePiece.name} — ${activePiece.subtitle}`}
-                        className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                        className={`${activeItem.scaleClass} w-auto object-contain drop-shadow-[0_28px_36px_rgba(0,0,0,0.28)] group-hover:scale-[1.03] transition-transform duration-500`}
                       />
-                    </div>
-                  )}
+                    ) : (
+                      <div
+                        className={`${activeItem.scaleClass} overflow-hidden border border-[#111111]/20 bg-[#141414] drop-shadow-[0_28px_36px_rgba(0,0,0,0.28)]`}
+                      >
+                        <img
+                          src={activeItem.visualSrc}
+                          alt={`${activePiece.name} — ${activePiece.subtitle}`}
+                          className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500"
+                        />
+                      </div>
+                    )}
+                  </motion.div>
                 </motion.button>
               </AnimatePresence>
             </div>

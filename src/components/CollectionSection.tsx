@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import {
   SOFA_CATALOG,
@@ -8,6 +8,12 @@ import {
   STUDIO_COLORS,
   formatPHP,
 } from '../data/catalog';
+import {
+  ARCHITECTURAL_EASE,
+  VIEWPORT_ONCE,
+  staggerContainer,
+  staggerItem,
+} from '../lib/motion';
 
 interface CollectionSectionProps {
   onSelectPiece: (piece: SofaPiece) => void;
@@ -71,14 +77,21 @@ export function CollectionSection({
                   role="tab"
                   aria-selected={active}
                   onClick={() => setFilter(cat)}
-                  className={`pb-1.5 text-xs uppercase tracking-[0.14em] transition-colors cursor-pointer ${
+                  className={`relative pb-2 text-xs uppercase tracking-[0.14em] transition-colors cursor-pointer ${
                     active
-                      ? 'text-[#111111] font-semibold border-b-2 border-[#D61F1F]'
-                      : 'text-[#55534E] hover:text-[#111111] border-b-2 border-transparent'
+                      ? 'text-[#111111] font-semibold'
+                      : 'text-[#55534E] hover:text-[#111111]'
                   }`}
                   style={{ fontFamily: 'var(--font-mono)' }}
                 >
                   {label}
+                  {active && (
+                    <motion.span
+                      layoutId="collectionFilterUnderline"
+                      transition={{ duration: 0.35, ease: ARCHITECTURAL_EASE }}
+                      className="absolute inset-x-0 bottom-0 h-[2px] bg-[#D61F1F]"
+                    />
+                  )}
                 </button>
               );
             })}
@@ -86,21 +99,30 @@ export function CollectionSection({
         </div>
 
         {/* 3-Column Architectural Grid of all 7 sofas */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {items.map((piece) => {
-            const catalogIdx =
-              SOFA_CATALOG.findIndex((p) => p.id === piece.id) + 1;
-            const indexLabel = String(catalogIdx).padStart(3, '0');
+        <motion.div
+          layout
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+        >
+          <AnimatePresence mode="popLayout">
+            {items.map((piece, idx) => {
+              const catalogIdx =
+                SOFA_CATALOG.findIndex((p) => p.id === piece.id) + 1;
+              const indexLabel = String(catalogIdx).padStart(3, '0');
 
-            return (
-              <motion.article
-                key={piece.id}
-                layout
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, ease: [0.19, 1, 0.22, 1] }}
-                className="group"
-              >
+              return (
+                <motion.article
+                  key={piece.id}
+                  layout
+                  initial={{ opacity: 0, y: 18 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.96 }}
+                  transition={{
+                    duration: 0.45,
+                    delay: idx * 0.04,
+                    ease: ARCHITECTURAL_EASE,
+                  }}
+                  className="group"
+                >
                 <button
                   type="button"
                   onClick={() => onSelectPiece(piece)}
@@ -161,11 +183,12 @@ export function CollectionSection({
                       <ArrowUpRight className="w-4 h-4" />
                     </span>
                   </div>
-                </button>
-              </motion.article>
-            );
-          })}
-        </div>
+                  </button>
+                </motion.article>
+              );
+            })}
+          </AnimatePresence>
+        </motion.div>
 
         {/* 04 UPHOLSTERY & PALETTE — Material Study inside same paper section */}
         <div id="materials" className="border-t grid-rule pt-16 mt-16">
@@ -200,12 +223,19 @@ export function CollectionSection({
           </div>
 
           {/* 4 Sharp Macro Swatch Tiles */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-12">
+          <motion.div
+            variants={staggerContainer}
+            initial="hidden"
+            whileInView="visible"
+            viewport={VIEWPORT_ONCE}
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-12"
+          >
             {MATERIAL_SWATCHES.map((swatch, idx) => {
               const isUpgrade = swatch.tier === 'Upgrade';
               return (
-                <button
+                <motion.button
                   key={swatch.id}
+                  variants={staggerItem}
                   type="button"
                   onClick={() => onPickMaterial(swatch.name)}
                   className="group text-left border grid-rule bg-[#DFDDD7]/45 hover:bg-[#DFDDD7] transition-colors flex flex-col cursor-pointer"
@@ -260,10 +290,10 @@ export function CollectionSection({
                       <ArrowUpRight className="w-3.5 h-3.5" />
                     </div>
                   </div>
-                </button>
+                </motion.button>
               );
             })}
-          </div>
+          </motion.div>
 
           {/* 11-Color Studio Palette Strip */}
           <div className="border grid-rule bg-[#DFDDD7]/40">

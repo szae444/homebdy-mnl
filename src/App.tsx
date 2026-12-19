@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { MotionConfig } from 'framer-motion';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { AboutServices } from './components/AboutServices';
@@ -25,35 +26,37 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#E8E6E1] text-[#111111] overflow-x-clip">
-      <Navbar />
-      <main>
-        <Hero onSelectPiece={setActivePiece} />
-        <AboutServices />
-        <DarkDropSection onSelectPiece={setActivePiece} />
-        <CollectionSection
-          onSelectPiece={setActivePiece}
-          onPickMaterial={(material) => {
-            setDraft((prev) => ({ ...prev, material }));
-            scrollToReserve();
-          }}
-          onPickColor={(color) => {
-            setDraft((prev) => ({ ...prev, color }));
-            scrollToReserve();
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen bg-[#E8E6E1] text-[#111111] overflow-x-clip">
+        <Navbar />
+        <main>
+          <Hero onSelectPiece={setActivePiece} />
+          <AboutServices />
+          <DarkDropSection onSelectPiece={setActivePiece} />
+          <CollectionSection
+            onSelectPiece={setActivePiece}
+            onPickMaterial={(material) => {
+              setDraft((prev) => ({ ...prev, material }));
+              scrollToReserve();
+            }}
+            onPickColor={(color) => {
+              setDraft((prev) => ({ ...prev, color }));
+              scrollToReserve();
+            }}
+          />
+          <ReserveSection draft={draft} onChangeDraft={setDraft} />
+        </main>
+
+        <ProductDrawer
+          piece={activePiece}
+          onClose={() => setActivePiece(null)}
+          onReserveConfig={(config) => {
+            setDraft(config);
+            window.setTimeout(scrollToReserve, 120);
           }}
         />
-        <ReserveSection draft={draft} onChangeDraft={setDraft} />
-      </main>
-
-      <ProductDrawer
-        piece={activePiece}
-        onClose={() => setActivePiece(null)}
-        onReserveConfig={(config) => {
-          setDraft(config);
-          window.setTimeout(scrollToReserve, 120);
-        }}
-      />
-    </div>
+      </div>
+    </MotionConfig>
   );
 }
 

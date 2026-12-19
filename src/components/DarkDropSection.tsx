@@ -1,7 +1,13 @@
-import { useState } from 'react';
-import { motion } from 'framer-motion';
+import { useRef, useState } from 'react';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { SOFA_CATALOG, type SofaPiece, formatPHP } from '../data/catalog';
+import {
+  ARCHITECTURAL_EASE,
+  VIEWPORT_ONCE,
+  staggerContainer,
+  staggerItem,
+} from '../lib/motion';
 
 interface DarkDropSectionProps {
   onSelectPiece: (piece: SofaPiece) => void;
@@ -20,6 +26,13 @@ const BOTTOM_STRIPS = [
 
 export function DarkDropSection({ onSelectPiece }: DarkDropSectionProps) {
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const floatRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress: floatProgress } = useScroll({
+    target: floatRef,
+    offset: ['start end', 'end start'],
+  });
+  const cutoutY = useTransform(floatProgress, [0, 1], [34, -34]);
+  const cutoutScale = useTransform(floatProgress, [0, 0.5, 1], [0.96, 1.03, 0.98]);
 
   const lookbookPieces: SofaPiece[] = LOOKBOOK_IDS.map((id) =>
     SOFA_CATALOG.find((piece) => piece.id === id)
@@ -63,7 +76,10 @@ export function DarkDropSection({ onSelectPiece }: DarkDropSectionProps) {
         {/* ================================================================
             MOMENT 1: Monumental Centered Statement + Floating Cutout
         ================================================================ */}
-        <div className="relative pt-24 pb-20 sm:pt-32 sm:pb-28 lg:pt-36 lg:pb-32">
+        <div
+          ref={floatRef}
+          className="relative pt-24 pb-20 sm:pt-32 sm:pb-28 lg:pt-36 lg:pb-32"
+        >
           {/* Pinned Left-Margin Micro-Copy */}
           <aside className="hidden xl:block absolute left-0 top-1/2 -translate-y-1/2 max-w-[185px] z-20">
             <div className="mb-3 h-px w-8 bg-[#D61F1F]" />
@@ -89,13 +105,14 @@ export function DarkDropSection({ onSelectPiece }: DarkDropSectionProps) {
               <span className="block">EVERY ROOM.</span>
             </h2>
 
-            {/* Floating Sculptural Cutout overlapping center of typography */}
+            {/* Floating Sculptural Cutout overlapping center of typography with scroll-driven parallax */}
             <motion.div
-              initial={{ opacity: 0, y: 30, scale: 0.96 }}
-              whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.85, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-              className="relative z-10 -mt-12 sm:-mt-20 lg:-mt-28 flex flex-col items-center"
+              style={{ y: cutoutY, scale: cutoutScale }}
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.8, ease: ARCHITECTURAL_EASE }}
+              className="relative z-10 -mt-12 sm:-mt-20 lg:-mt-28 flex flex-col items-center will-change-transform"
             >
               <img
                 src="./images/togo-dove-cutout.png"
@@ -237,36 +254,46 @@ export function DarkDropSection({ onSelectPiece }: DarkDropSectionProps) {
         ================================================================ */}
         <div className="pt-20 pb-16 sm:pt-28 sm:pb-20 lg:pt-32 lg:pb-24">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+            variants={staggerContainer}
+            initial="hidden"
+            whileInView="visible"
+            viewport={VIEWPORT_ONCE}
             className="max-w-4xl mx-auto font-light text-2xl sm:text-4xl lg:text-[2.75rem] leading-[1.14] tracking-[-0.02em] text-white"
           >
-            <p className="pl-8 sm:pl-20 lg:pl-28">
+            <motion.p variants={staggerItem} className="pl-8 sm:pl-20 lg:pl-28">
               <span>we turn sculptural</span>
               <img
                 src="./images/bolai-duo.jpg"
                 alt="Bolai sculptural duo"
                 className="inline-block w-10 h-10 sm:w-12 sm:h-12 object-cover align-middle mx-3 border border-white/15"
               />
-            </p>
-            <p className="pl-2 sm:pl-6">silhouettes into</p>
-            <p className="pl-6 sm:pl-16 lg:pl-20">architectural statements</p>
-            <p className="pl-0 sm:pl-4">that never repeat the</p>
-            <p className="pl-4 sm:pl-12 lg:pl-16">
+            </motion.p>
+            <motion.p variants={staggerItem} className="pl-2 sm:pl-6">
+              silhouettes into
+            </motion.p>
+            <motion.p variants={staggerItem} className="pl-6 sm:pl-16 lg:pl-20">
+              architectural statements
+            </motion.p>
+            <motion.p variants={staggerItem} className="pl-0 sm:pl-4">
+              that never repeat the
+            </motion.p>
+            <motion.p variants={staggerItem} className="pl-4 sm:pl-12 lg:pl-16">
               <span>same room twice. </span>
               <span className="text-white/45">every</span>
-            </p>
-            <p className="pl-10 sm:pl-24 lg:pl-32">
+            </motion.p>
+            <motion.p variants={staggerItem} className="pl-10 sm:pl-24 lg:pl-32">
               <span className="text-white/45">piece starts with a raw</span>
-            </p>
-            <p className="pl-2 sm:pl-8">
+            </motion.p>
+            <motion.p variants={staggerItem} className="pl-2 sm:pl-8">
               <span className="text-white/45">concept before the </span>
               <span>fabric and</span>
-            </p>
-            <p className="pl-6 sm:pl-14 lg:pl-20">form crafted to stand far apart</p>
-            <p className="pl-12 sm:pl-28 lg:pl-36">from generic furniture.</p>
+            </motion.p>
+            <motion.p variants={staggerItem} className="pl-6 sm:pl-14 lg:pl-20">
+              form crafted to stand far apart
+            </motion.p>
+            <motion.p variants={staggerItem} className="pl-12 sm:pl-28 lg:pl-36">
+              from generic furniture.
+            </motion.p>
           </motion.div>
 
           {/* Bottom Centered Micro-Specs */}

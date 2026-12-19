@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, Check, Copy } from 'lucide-react';
 import {
   SOFA_CATALOG,
@@ -7,6 +8,11 @@ import {
   LOOKBOOK_DRIVE_URL,
   formatPHP,
 } from '../data/catalog';
+import {
+  ARCHITECTURAL_EASE,
+  VIEWPORT_ONCE,
+  maskedReveal,
+} from '../lib/motion';
 
 export interface ReservationDraft {
   pieceId: string;
@@ -98,38 +104,75 @@ export function ReserveSection({ draft, onChangeDraft }: ReserveSectionProps) {
             <div className="space-y-6">
               {/* Massive stacked Anton headline + sweeping hand-drawn curved SVG arrow */}
               <div className="relative">
-                <div className="flex items-start justify-between gap-4">
+                <motion.div
+                  initial="hidden"
+                  whileInView="visible"
+                  viewport={VIEWPORT_ONCE}
+                  className="flex items-start justify-between gap-4"
+                >
                   <h2
                     className="text-6xl sm:text-7xl xl:text-[5.5rem] uppercase leading-[0.88] tracking-[-0.01em] text-[#111111]"
                     style={{ fontFamily: 'var(--font-display)' }}
                   >
-                    <span className="block">LET&apos;S</span>
-                    <span className="block">CREATE</span>
-                    <span className="block text-[#D61F1F]">YOUR SPACE</span>
+                    <span className="block overflow-hidden pb-0.5">
+                      <motion.span className="block" variants={maskedReveal} custom={0}>
+                        LET&apos;S
+                      </motion.span>
+                    </span>
+                    <span className="block overflow-hidden pb-0.5">
+                      <motion.span className="block" variants={maskedReveal} custom={0.08}>
+                        CREATE
+                      </motion.span>
+                    </span>
+                    <span className="block overflow-hidden pb-0.5">
+                      <motion.span
+                        className="block text-[#D61F1F]"
+                        variants={maskedReveal}
+                        custom={0.16}
+                      >
+                        YOUR SPACE
+                      </motion.span>
+                    </span>
                   </h2>
 
-                  {/* Hand-drawn sweeping curved SVG arrow pointing right */}
+                  {/* Hand-drawn sweeping curved SVG arrow that draws itself on scroll */}
                   <svg
                     viewBox="0 0 120 76"
                     fill="none"
                     aria-hidden="true"
                     className="hidden sm:block w-24 xl:w-28 h-auto text-[#111111] shrink-0 mt-3"
                   >
-                    <path
+                    <motion.path
                       d="M6 16C26 8 42 54 68 50C88 47 98 34 112 34"
                       stroke="currentColor"
                       strokeWidth="2.2"
                       strokeLinecap="round"
+                      initial={{ pathLength: 0, opacity: 0 }}
+                      whileInView={{ pathLength: 1, opacity: 1 }}
+                      viewport={VIEWPORT_ONCE}
+                      transition={{
+                        duration: 0.85,
+                        delay: 0.25,
+                        ease: ARCHITECTURAL_EASE,
+                      }}
                     />
-                    <path
+                    <motion.path
                       d="M99 24L113 34L100 45"
                       stroke="currentColor"
                       strokeWidth="2.2"
                       strokeLinecap="round"
                       strokeLinejoin="round"
+                      initial={{ pathLength: 0, opacity: 0 }}
+                      whileInView={{ pathLength: 1, opacity: 1 }}
+                      viewport={VIEWPORT_ONCE}
+                      transition={{
+                        duration: 0.35,
+                        delay: 0.9,
+                        ease: ARCHITECTURAL_EASE,
+                      }}
                     />
                   </svg>
-                </div>
+                </motion.div>
               </div>
 
               {/* Micro-copy + Manila coordinates + registration crosshair */}
@@ -180,12 +223,19 @@ export function ReserveSection({ draft, onChangeDraft }: ReserveSectionProps) {
                 >
                   ESTIMATED BASE PRICE
                 </span>
-                <span
-                  className="text-2xl font-semibold text-[#111111] tabular-nums"
-                  style={{ fontFamily: 'var(--font-mono)' }}
-                >
-                  {formatPHP(selectedOption.price)}
-                </span>
+                <AnimatePresence mode="wait">
+                  <motion.span
+                    key={`${selectedPiece.id}-${safeOptionIndex}`}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.22, ease: ARCHITECTURAL_EASE }}
+                    className="text-2xl font-semibold text-[#111111] tabular-nums"
+                    style={{ fontFamily: 'var(--font-mono)' }}
+                  >
+                    {formatPHP(selectedOption.price)}
+                  </motion.span>
+                </AnimatePresence>
               </div>
 
               {isUpgradeFabric && (
